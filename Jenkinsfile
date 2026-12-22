@@ -27,7 +27,14 @@ pipeline {
     }
 
     stages {
-
+        stage('terraform'){
+            steps{
+                sh '''
+                    terraform init
+                    terraform plan
+                '''
+            }
+        }
         stage('Always run'){
 
             steps{
