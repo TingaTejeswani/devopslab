@@ -1,35 +1,23 @@
 pipeline {
-
     agent 
-
     {
-
         label 'agent-shared-5'
-
     }
-
     environment {
-
         APP_NAME = 'sre-lab'
-
         greetings = 'Building.. ${env.JOB_NAME}'
-        AWS_DEFAULT_REGION = 'eu-north-1'
+        AWS_DEFAULT_REGION = 'ap-south-1'
         AWS_ACCESS_KEY_ID = credentials('aws-access-key-id')
         AWS_SECRET_ACCESS_KEY = credentials('aws-secret-access-key')
-
-
     }
-
-    parameters{
-
+    parameters {
         string (name:'TARGET',defaultValue:'dev',description:'Environment Value')
-
-        choice (name:'LEVEL',choices : ['quick','full',],description : 'How much to run')
-
+        choice (name:'LEVEL',choices : ['quick','full'],description : 'How much to run')
         booleanParam (name : 'Fail_on_purpose',defaultValue:false,description:'Fail the  build')
-
     }
-
+    tools {
+        jdk 'jdk-27'
+    }
     stages {
         stage('terraform'){
             steps{
@@ -42,80 +30,44 @@ pipeline {
             }
         }
         stage('Always run'){
-
             steps{
-
                 echo "Target is ${params.TARGET}, level is ${params.LEVEL}"
-
             }
-
         }
-
         stage('when full') {
-
             when { expression { params.LEVEL == 'full'}}
-
                 steps {
-
                     echo "Running the full set"
-
                 }
-
         }
-
         stage('Host') {
-
             steps {
-
                 script {
-
                     sh 'hostname'
-
                 }
-
             }
-
         }
-
         stage("versions") {
-
             steps {
-
                 script {
-
                     sh '''
-
                         git --version
-
                         docker --version
-
                         terraform --version
-
                         python3 --version
-
+                        java --version
                     '''
-
                 }
-
             }
-
         }
-
         stage("environment") {
-
             steps {
-
                 script {
-
                     echo "${greetings}, build number ${env.BUILD_NUMBER}"
-
                 }
-
             }
-
         }
-
     }
-
 }
+ 
  
